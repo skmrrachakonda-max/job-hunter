@@ -1,3 +1,20 @@
+# Runtime artifacts
 data/logs/*.log
 data/lock.json
 *.tmp
+*.log
+
+# Environment and secrets
+.env
+.env.*
+
+# Binary document files
+profile/*.docx
+profile/*.pdf
+*.docx
+*.pdf
+
+# OS artifacts
+Thumbs.db
+Desktop.ini
+.DS_Store

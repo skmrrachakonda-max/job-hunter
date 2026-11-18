@@ -12,14 +12,15 @@ target_titles:
   - "Credit Analyst"
   - "Restructuring / Insolvency Administrator"
   - "Junior Insolvency Administrator"
-  # Partial-match keywords derived from above titles (lowercase):
-  keywords:
-    - "financial analyst"
-    - "credit analyst"
-    - "restructuring"
-    - "insolvency administrator"
-    - "insolvency"
-    - "junior insolvency"
+
+# Partial-match keywords derived from target titles (lowercase)
+target_keywords:
+  - "financial analyst"
+  - "credit analyst"
+  - "restructuring"
+  - "insolvency administrator"
+  - "insolvency"
+  - "junior insolvency"
 
 # D5 — Title patterns that trigger hard rejection before scoring
 excluded_titles:

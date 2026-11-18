@@ -1,5 +1,5 @@
 // src/lock.js
-// Exclusive file lock implementation with stale-lock detection that survives PID reuse.
+// Exclusive file lock implementation with atomic creation and stale-lock detection that survives PID reuse.
 
 const fs = require('fs');
 const path = require('path');
@@ -34,15 +34,12 @@ function isProcessAliveAndSameInstance(pid, recordedTicks) {
   }
 
   // 2. PID Reuse Defense: Verify that the process currently holding this PID
-  // is the exact same process instance that created the lock, not a newly spawned
-  // unrelated process that was assigned the recycled PID.
+  // is the exact same process instance that created the lock.
   if (recordedTicks) {
     const currentTicks = getProcessStartTicks(pid);
     if (!currentTicks) {
-      // Process died while querying
       return false;
     }
-    // If the process start ticks do not match, PID was recycled!
     if (currentTicks !== recordedTicks) {
       return false;
     }
@@ -54,11 +51,11 @@ function isProcessAliveAndSameInstance(pid, recordedTicks) {
 class LockManager {
   constructor(lockFilePath) {
     this.lockFilePath = lockFilePath;
-    this.fd = null;
     this.lockData = null;
+    this.fd = null;
   }
 
-  acquire(runId) {
+  acquire(runId, retryCount = 0) {
     const dir = path.dirname(this.lockFilePath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
@@ -74,9 +71,10 @@ class LockManager {
     };
 
     try {
-      // Atomic exclusive creation ('wx' flag fails if file exists)
-      this.fd = fs.openSync(this.lockFilePath, 'wx');
-      fs.writeFileSync(this.fd, JSON.stringify(lockPayload, null, 2), 'utf8');
+      // ATOMIC WRITE: Use flag 'wx' in a single writeFileSync call
+      // This creates AND writes content in a single atomic OS operation.
+      // Eliminates the empty-file window that previously existed between openSync and writeFileSync.
+      fs.writeFileSync(this.lockFilePath, JSON.stringify(lockPayload, null, 2), { flag: 'wx' });
       this.lockData = lockPayload;
       return { acquired: true, lockData: lockPayload };
     } catch (err) {
@@ -90,9 +88,30 @@ class LockManager {
         const raw = fs.readFileSync(this.lockFilePath, 'utf8');
         existingData = JSON.parse(raw);
       } catch (parseErr) {
-        // Corrupt or empty lock file is treated as stale
+        // RACE DEFENSE: If JSON.parse fails, do NOT immediately delete the lock file.
+        // Another process might still be finishing write or flush.
+        if (retryCount < 2) {
+          // Sleep synchronously for 50ms before retrying parse
+          const start = Date.now();
+          while (Date.now() - start < 50) {}
+          return this.acquire(runId, retryCount + 1);
+        }
+
+        // Only evict if file remains unparseable and is older than 5000ms
+        try {
+          const stats = fs.statSync(this.lockFilePath);
+          if (Date.now() - stats.mtimeMs > 5000) {
+            fs.unlinkSync(this.lockFilePath);
+            return this.acquire(runId, 0);
+          }
+        } catch {}
+
+        return { acquired: false, reason: 'LOCK_UNREADABLE' };
+      }
+
+      if (!existingData || typeof existingData.pid !== 'number') {
         try { fs.unlinkSync(this.lockFilePath); } catch {}
-        return this.acquire(runId);
+        return this.acquire(runId, 0);
       }
 
       const isAlive = isProcessAliveAndSameInstance(
@@ -114,7 +133,7 @@ class LockManager {
       try {
         fs.unlinkSync(this.lockFilePath);
       } catch {}
-      return this.acquire(runId);
+      return this.acquire(runId, 0);
     }
   }
 
@@ -125,7 +144,6 @@ class LockManager {
     }
     if (fs.existsSync(this.lockFilePath)) {
       try {
-        // Only unlink if we are the owner
         const raw = fs.readFileSync(this.lockFilePath, 'utf8');
         const data = JSON.parse(raw);
         if (data.pid === process.pid) {

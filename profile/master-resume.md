@@ -15,7 +15,7 @@
 - Email: skmrrachakonda@gmail.com [FACT_ID: PERS_02]
 - Phone (CV): 07777 991 245 [FACT_ID: PERS_03]
 - Current Location: London, United Kingdom [FACT_ID: PERS_04]
-- LinkedIn: https://linkedin.com/in/saikumar-ukfinance [FACT_ID: PERS_05]
+- LinkedIn: UNKNOWN — CV displays text label 'LinkedIn' without explicit URL slug [FACT_ID: PERS_05]
 - Notice Period: UNKNOWN — not stated on CV [FACT_ID: PERS_06]
 - Current / Expected Salary: UNKNOWN — not stated on CV [FACT_ID: PERS_07]
 
@@ -23,9 +23,9 @@
 
 ## 2. Work Authorisation
 
-- United Kingdom: Graduate Route Visa — authorised to work full-time [FACT_ID: AUTH_01]
-- India: Citizen — authorised to work for any employer [FACT_ID: AUTH_02]
-- Visa Sponsorship Required: Candidate is open to roles with or without sponsorship [FACT_ID: AUTH_03]
+- United Kingdom: UNKNOWN — visa/work authorisation not stated on CV [FACT_ID: AUTH_01]
+- India: UNKNOWN — citizenship not explicitly stated on CV [FACT_ID: AUTH_02]
+- Visa Sponsorship Required: UNKNOWN — preference not stated on CV [FACT_ID: AUTH_03]
 
 ---
 
@@ -86,7 +86,7 @@ Responsibilities (verbatim from CV):
 
 ### Role 3 — Stock Analyst Intern
 
-- Employer: SmartKnowers [FACT_ID: EXP3_01]
+- Employer: Smartknowers [FACT_ID: EXP3_01]
 - Location: India [FACT_ID: EXP3_02]
 - Dates: June 2021 – July 2021 [FACT_ID: EXP3_03]
 - Duration: approximately 6 weeks [FACT_ID: EXP3_04]
@@ -102,7 +102,7 @@ Responsibilities (verbatim from CV):
 - Degree: MBA — Finance Technology (FinTech) [FACT_ID: EDU_01]
 - Institution: University of East London [FACT_ID: EDU_02]
 - Location: London, United Kingdom [FACT_ID: EDU_03]
-- Dates: September 2024 – May 2026 (stated on CV; completion date UNKNOWN) [FACT_ID: EDU_04]
+- Dates: UNKNOWN — not stated on CV [FACT_ID: EDU_04]
 
 - Degree: BBA — Bachelor of Business Administration [FACT_ID: EDU_05]
 - Institution: ICFAI Business School [FACT_ID: EDU_06]
@@ -131,6 +131,6 @@ Responsibilities (verbatim from CV):
 - Current salary or salary expectation [FACT_ID: MISSING_01]
 - Notice period [FACT_ID: MISSING_02]
 - BBA graduation year [FACT_ID: MISSING_03]
-- MBA graduation status (ongoing as of CV date) [FACT_ID: MISSING_04]
+- MBA graduation dates / status [FACT_ID: MISSING_04]
 - CIMA progress (stated as intended, not started) [FACT_ID: MISSING_05]
 - LinkedIn URL slug (placeholder used; verify before use) [FACT_ID: MISSING_06]
