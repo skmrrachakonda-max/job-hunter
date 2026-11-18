@@ -1,0 +1,3 @@
+data/logs/*.log
+data/lock.json
+*.tmp

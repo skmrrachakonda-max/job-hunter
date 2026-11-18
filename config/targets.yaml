@@ -1,0 +1,73 @@
+# config/targets.yaml
+# Job targeting configuration for the Job Hunter pipeline.
+# Every value here is traceable to a user-confirmed answer in docs/decisions.md.
+# The agent must not add, remove or alter values without explicit user approval.
+# Source decisions: D2, D3, D4, D5, D6 (confirmed 2026-11-18)
+
+---
+
+# D2 — Titles the system will actively pursue
+target_titles:
+  - "Financial Analyst"
+  - "Credit Analyst"
+  - "Restructuring / Insolvency Administrator"
+  - "Junior Insolvency Administrator"
+  # Partial-match keywords derived from above titles (lowercase):
+  keywords:
+    - "financial analyst"
+    - "credit analyst"
+    - "restructuring"
+    - "insolvency administrator"
+    - "insolvency"
+    - "junior insolvency"
+
+# D5 — Title patterns that trigger hard rejection before scoring
+excluded_titles:
+  - "VP"
+  - "Vice President"
+  - "Director"
+  - "Chief Financial Officer"
+  - "CFO"
+  - "Head of Finance"
+  - "Head of"
+  - "Partner"
+
+# D3 — Geographies the candidate accepts
+accepted_geographies:
+  - "United Kingdom"
+  - "London"
+  - "UK"
+  - "England"
+  - "India"
+  - "Remote"           # accepted when India is explicitly permitted or geography is UK
+
+# D3 — Remote policy
+remote_policy:
+  uk_onsite: true
+  uk_hybrid: true
+  uk_remote: true
+  india_onsite: true
+  india_remote: true
+  global_remote: true   # only when India is explicitly accepted or geography unspecified
+
+# D3 — Work authorisation
+work_authorisation:
+  uk: "Graduate Route Visa — full-time work permitted"   # FACT_ID: AUTH_01
+  india: "Citizen — no restriction"                      # FACT_ID: AUTH_02
+  sponsorship_required: false   # candidate open to both; prefer no-sponsorship roles
+
+# D4 — Seniority filter
+seniority:
+  minimum: "junior"             # do not reject junior postings
+  maximum: "mid"                # reject director / VP / head-of / partner
+  max_required_years: 5         # reject any posting that demands 6 or more years
+
+# D6 — Scoring parameters
+scoring:
+  threshold: 4.00               # reject listings whose composite score < 4.00
+  daily_cap: 10                 # maximum applications per IST calendar day
+  submission_disabled: true     # Release 1: dry-run only; no submissions ever
+  weights:
+    domain:     0.50
+    systems:    0.30
+    governance: 0.20
