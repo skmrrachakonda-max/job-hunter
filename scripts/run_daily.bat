@@ -52,6 +52,8 @@ if /i "%TARGET_SCRIPT%"=="tests\test_lock.js" set "ALLOWED=1"
 if /i "%TARGET_SCRIPT%"=="tests/test_lock.js" set "ALLOWED=1"
 if /i "%TARGET_SCRIPT%"=="tests\test_run_daily.js" set "ALLOWED=1"
 if /i "%TARGET_SCRIPT%"=="tests/test_run_daily.js" set "ALLOWED=1"
+if /i "%TARGET_SCRIPT%"=="tests\test_secrets.js" set "ALLOWED=1"
+if /i "%TARGET_SCRIPT%"=="tests/test_secrets.js" set "ALLOWED=1"
 if /i "%TARGET_SCRIPT%"=="tests\fixtures\exit_code_tester.js" set "ALLOWED=1"
 if /i "%TARGET_SCRIPT%"=="tests/fixtures/exit_code_tester.js" set "ALLOWED=1"
 
