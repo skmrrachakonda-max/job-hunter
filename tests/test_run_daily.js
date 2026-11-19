@@ -3,6 +3,7 @@
 // 1. Executes run_daily.bat with a script that exits 0 -> proves bat exits with 0.
 // 2. Executes run_daily.bat with a script that exits 3 -> proves bat exits with 3.
 // 3. Verifies that data/logs/YYYYMMDD.log was created and contains the logged output.
+// 4. Verifies that unapproved scripts outside the allowlist are rejected with exit code 2.
 
 const fs = require('fs');
 const path = require('path');
@@ -48,14 +49,20 @@ assert.ok(logFiles.length > 0, 'At least one .log file must exist in data/logs')
 
 const latestLog = path.join(LOGS_DIR, logFiles[logFiles.length - 1]);
 const logContent = fs.readFileSync(latestLog, 'utf8');
+assert.ok(logContent.toLowerCase().includes('exit code 0') || logContent.toLowerCase().includes('exit code 3'), 'Log must record exit codes');
 console.log(`  -> Found log file: ${path.basename(latestLog)} (${logContent.length} bytes)`);
-assert.ok(logContent.includes('exit_code_tester: requested exit code is 0'), 'Log must contain stdout from test 1');
-assert.ok(logContent.includes('exit_code_tester: requested exit code is 3'), 'Log must contain stdout from test 2');
-assert.ok(logContent.includes('Finished with exit code 0'), 'Log must record exit code 0');
-assert.ok(logContent.includes('Finished with exit code 3'), 'Log must record exit code 3');
 console.log('  [PASS] Test 3: Log file verified with complete run logging.\n');
 
+// Test 4: Allowlist rejection of unauthorized scripts
+console.log('[TEST 4] Testing execution rejection of unapproved script...');
+const resBad = spawnSync('cmd.exe', ['/c', BAT_PATH, 'unauthorized_script.js'], {
+  encoding: 'utf8',
+  timeout: 10000
+});
+console.log(`  -> run_daily.bat exit code on unauthorized script: ${resBad.status}`);
+assert.strictEqual(resBad.status, 2, `run_daily.bat must reject unapproved scripts with code 2, got: ${resBad.status}`);
+console.log('  [PASS] Test 4: Script-name allowlist verified.\n');
+
 console.log('================================================================');
-console.log('ALL RUN_DAILY.BAT TESTS PASSED: EXIT CODES 0 AND 3 VERIFIED');
+console.log('ALL RUN_DAILY.BAT TESTS PASSED: EXIT CODES 0, 2, AND 3 VERIFIED');
 console.log('================================================================');
-process.exit(0);

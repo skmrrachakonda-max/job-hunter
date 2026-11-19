@@ -62,6 +62,8 @@ seniority:
   minimum: "junior"             # do not reject junior postings
   maximum: "mid"                # reject director / VP / head-of / partner
   max_required_years: 5         # reject any posting that demands 6 or more years
+  min_required_years: 0         # accept 0-year / entry-level / junior postings
+  hard_reject_above_years: 5.0  # strict numeric ceiling: reject if required years > 5.0
 
 # D6 — Scoring parameters
 scoring:
